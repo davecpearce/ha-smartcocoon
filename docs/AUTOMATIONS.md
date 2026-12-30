@@ -254,6 +254,7 @@ the current speed is more than one step (>4%) off. From highest priority down:
 
 | Situation                                                    | Speed                                                  |
 | ------------------------------------------------------------ | ------------------------------------------------------ |
+| **Force-OFF** helper ON                                      | `0` (overrides everything, Force-MAX included)         |
 | **Force-MAX** helper ON                                      | `100` (overrides everything, incl. a manually-off fan) |
 | Actively **heating/cooling** and demand ≥ boost threshold    | `boost_speed` (default 100)                            |
 | **Fan-only** (blower on, no active demand) and demand ≥ thr. | `circulate_speed` (default 60)                         |
@@ -344,6 +345,14 @@ use_blueprint:
   it. Flip it on to blast every fan to 100%. The blueprint responds **instantly on both
   edges** (dedicated template triggers), so a dashboard toggle, voice intent, or scene
   blasts immediately and reclaims control the moment it's turned off.
+- **Silence switch** — create an `input_boolean` (e.g. `input_boolean.vent_fans_silent`)
+  and point a room's **Force-OFF boolean** input at it, or every room's for whole-house
+  silence. While it's on, the fan is held at 0% and the blueprint does nothing else; turn
+  it off and automation resumes at once. Like Force-MAX it responds instantly on both
+  edges. **Trade-off:** once this input is set, the helper is that room's only opt-out.
+  Switching the fan off in the SmartCocoon app no longer makes the blueprint leave it
+  alone, and it reclaims the fan within about 10 minutes. Leave the input unset to keep
+  the default behaviour, where a fan you switched off by hand stays off.
 - **Speed floor / pre-cool ramp** — create an `input_number` (0–100) and set it as each
   room's **External speed floor**. An external automation (e.g. a sunrise pre-cool) can
   raise the floor without fighting the blueprint — the blueprint stays the sole writer and
@@ -409,9 +418,9 @@ use_blueprint:
 - **The external speed floor isn't a trigger.** An optional input can't be a state-trigger
   entity_id (an unset one would make the blueprint fail to load), so a change to the speed
   floor is picked up on the next re-evaluation — a room/thermostat state change or the
-  periodic tick — **within ~10 minutes**. (The Force-MAX boolean is exempt: it gets
-  dedicated template triggers, so it responds instantly.) If you need an instant floor
-  change, drive the fan directly for that one action.
+  periodic tick — **within ~10 minutes**. (The Force-MAX and Force-OFF booleans are
+  exempt: they get dedicated template triggers, so they respond instantly.) If you need
+  an instant floor change, drive the fan directly for that one action.
 - **Night caps.** With night suppression on, the assist/circulate/equalize tiers collapse
   to baseline overnight; only an active heating/cooling boost may exceed baseline. Set
   `night_max_speed` low to prevent a nighttime boost from waking a bedroom.
